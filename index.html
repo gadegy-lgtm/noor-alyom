@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نور اليوم</title>
+    <style>
+      :root {
+        --bg: #f4f7f2;
+        --surface: #ffffff;
+        --ink: #24312d;
+        --muted: #728078;
+        --line: #dce5dc;
+        --accent: #2bb3a3;
+        --accent-deep: #127c70;
+        --date: #e56b5d;
+        --date-soft: #f08f69;
+        --gold: #d7a82f;
+        --green: #2f9b68;
+        --red: #d94d5c;
+        --blank: #c8d0ca;
+        font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background:
+          linear-gradient(135deg, rgba(43, 179, 163, 0.17), transparent 32%),
+          linear-gradient(315deg, rgba(229, 107, 93, 0.13), transparent 34%),
+          var(--bg);
+        color: var(--ink);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .app-shell {
+        width: min(100%, 430px);
+        min-height: min(100vh, 780px);
+        max-height: 100vh;
+        background: var(--surface);
+        box-shadow: 0 24px 70px rgba(31, 41, 51, 0.2);
+        overflow-y: auto;
+      }
+
+      .topbar {
+        height: 74px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        background: #fbfcf8;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: linear-gradient(145deg, #37c7b7, #e56b5d);
+        color: white;
+        font-size: 30px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .brand-mark span {
+        transform: rotate(-20deg);
+      }
+
+      .eyebrow {
+        margin: 0 0 2px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: 0;
+      }
+
+      .icon-button {
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: white;
+        color: var(--accent-deep);
+        cursor: pointer;
+        font-size: 22px;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: #f7faf5;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .tab {
+        min-height: 52px;
+        border: 0;
+        border-left: 1px solid var(--line);
+        background: transparent;
+        color: #31423c;
+        cursor: pointer;
+        font-weight: 700;
+        position: relative;
+      }
+
+      .tab:last-child {
+        border-left: 0;
+      }
+
+      .tab.active::after {
+        content: "";
+        position: absolute;
+        inset-inline: 10px;
+        bottom: 0;
+        height: 4px;
+        border-radius: 4px 4px 0 0;
+        background: var(--accent);
+      }
+
+      .summary {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+        background: #ffffff;
+      }
+
+      .summary-label {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .summary strong {
+        font-size: 20px;
+      }
+
+      .progress-track {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e6eee8;
+      }
+
+      .progress-track span {
+        display: block;
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--accent), var(--gold));
+        transition: width 180ms ease;
+      }
+
+      .panel {
+        background: #f7faf5;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .view-switch {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .view-button {
+        min-height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfcf8;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .view-button.active {
+        background: var(--accent-deep);
+        border-color: var(--accent-deep);
+        color: white;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .tracker-table {
+        width: 100%;
+        min-width: 410px;
+        border-collapse: collapse;
+        table-layout: fixed;
+        direction: rtl;
+      }
+
+      th {
+        height: 48px;
+        background: #65766d;
+        color: white;
+        font-size: 14px;
+        border-left: 1px solid rgba(255, 255, 255, 0.14);
+      }
+
+      .date-head {
+        background: #b95852;
+      }
+
+      td {
+        height: 58px;
+        text-align: center;
+        border-bottom: 1px solid var(--line);
+        border-left: 1px solid #edf0f2;
+        background: white;
+      }
+
+      td:nth-child(3),
+      td:nth-child(5) {
+        background: #f4f8f2;
+      }
+
+      .date-cell {
+        width: 58px;
+        background: linear-gradient(180deg, var(--date), var(--date-soft));
+        color: white;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+
+      .date-cell small {
+        display: block;
+        margin-top: 4px;
+        color: #ffe3d3;
+        font-size: 13px;
+      }
+
+      .status-button {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
+        font-size: 24px;
+        line-height: 1;
+      }
+
+      .status-button.empty {
+        color: var(--blank);
+        font-size: 26px;
+      }
+
+      .status-button.done {
+        color: var(--green);
+      }
+
+      .status-button.late {
+        color: var(--gold);
+      }
+
+      .status-button.missed {
+        color: var(--red);
+      }
+
+      .habit-grid {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .habit-card {
+        display: grid;
+        grid-template-columns: 42px 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .habit-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: #e7f7f2;
+        color: var(--accent-deep);
+        font-size: 22px;
+      }
+
+      .habit-title {
+        margin: 0;
+        font-weight: 800;
+      }
+
+      .habit-subtitle {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .habit-toggle {
+        width: 48px;
+        height: 30px;
+        padding: 3px;
+        border: 0;
+        border-radius: 999px;
+        background: #d8dee3;
+        cursor: pointer;
+      }
+
+      .habit-toggle span {
+        display: block;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: white;
+        transition: transform 160ms ease;
+      }
+
+      .habit-toggle.active {
+        background: var(--green);
+      }
+
+      .habit-toggle.active span {
+        transform: translateX(-18px);
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .overview-card {
+        min-height: 84px;
+        display: grid;
+        align-content: center;
+        gap: 7px;
+        padding: 12px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .overview-card strong {
+        font-size: 18px;
+      }
+
+      .overview-card span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .mini-track {
+        height: 7px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e6eee8;
+      }
+
+      .mini-track i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--accent), var(--gold));
+      }
+
+      @media (max-width: 480px) {
+        body {
+          display: block;
+          background: var(--surface);
+        }
+
+        .app-shell {
+          width: 100%;
+          min-height: 100vh;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell" aria-label="تطبيق متابعة العبادات">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span>☾</span>
+          </div>
+          <div>
+            <p class="eyebrow">متابعة يومية</p>
+            <h1>نور اليوم</h1>
+          </div>
+        </div>
+        <button class="icon-button" type="button" id="resetButton" aria-label="إعادة ضبط" title="إعادة ضبط">
+          ↻
+        </button>
+      </header>
+
+      <nav class="tabs" aria-label="الأقسام">
+        <button class="tab active" type="button" data-tab="prayers">الصلوات</button>
+        <button class="tab" type="button" data-tab="quran">القرآن</button>
+        <button class="tab" type="button" data-tab="sadaqah">الصدقة</button>
+        <button class="tab" type="button" data-tab="fasting">الصيام</button>
+      </nav>
+
+      <section class="summary" aria-label="ملخص اليوم">
+        <div>
+          <span class="summary-label">إنجاز اليوم</span>
+          <strong id="todayScore">0 من 5</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <span id="progressBar"></span>
+        </div>
+      </section>
+
+      <section class="panel" id="prayersPanel">
+        <div class="view-switch" aria-label="طريقة العرض">
+          <button class="view-button active" type="button" data-view="week">الأسبوع</button>
+          <button class="view-button" type="button" data-view="month">الشهر</button>
+          <button class="view-button" type="button" data-view="year">السنة</button>
+        </div>
+        <div class="table-wrap">
+          <table class="tracker-table">
+            <thead>
+              <tr>
+                <th class="date-head">اليوم</th>
+                <th>الفجر</th>
+                <th>الظهر</th>
+                <th>العصر</th>
+                <th>المغرب</th>
+                <th>العشاء</th>
+              </tr>
+            </thead>
+            <tbody id="prayerRows"></tbody>
+          </table>
+        </div>
+        <div class="overview-grid hidden" id="overviewGrid"></div>
+      </section>
+
+      <section class="panel hidden" id="simplePanel">
+        <div class="habit-grid" id="habitGrid"></div>
+      </section>
+    </main>
+
+    <script>
+      const prayers = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+      const stateOrder = ["empty", "done", "late", "missed"];
+      const statusIcons = {
+        empty: "•",
+        done: "✓",
+        late: "●",
+        missed: "◷",
+      };
+      const monthNames = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+      const dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      const tabContent = {
+        quran: [
+          ["قراءة ورد", "سجل إنجازك اليومي", "☰"],
+          ["حفظ آيات", "متابعة الحفظ أو المراجعة", "◆"],
+          ["تدبر", "خاطرة قصيرة بعد القراءة", "✦"],
+        ],
+        sadaqah: [
+          ["صدقة يومية", "مال أو طعام أو مساعدة", "$"],
+          ["كلمة طيبة", "نية صادقة وعمل بسيط", "♡"],
+          ["مساعدة شخص", "سجل فعل الخير اليوم", "✚"],
+        ],
+        fasting: [
+          ["صيام", "نافلة أو قضاء", "☾"],
+          ["سحور", "استعداد بنية واضحة", "○"],
+          ["إفطار", "دعاء وشكر وهدوء", "☼"],
+        ],
+      };
+
+      let currentTab = "prayers";
+      let currentView = "week";
+
+      const saved = JSON.parse(localStorage.getItem("noorAlyomState") || "{}");
+      const prayerState = saved.prayers && !Array.isArray(saved.prayers) ? saved.prayers : {};
+      const habitsState = saved.habits || {};
+
+      function toKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function getDayState(date) {
+        const key = toKey(date);
+        if (!prayerState[key]) {
+          const row = {};
+          prayers.forEach((prayer) => {
+            row[prayer] = "empty";
+          });
+          prayerState[key] = row;
+        }
+        return prayerState[key];
+      }
+
+      function getWeekDates() {
+        const today = new Date();
+        const start = new Date(today);
+        const daysSinceFriday = (today.getDay() + 2) % 7;
+        start.setDate(today.getDate() - daysSinceFriday);
+        return Array.from({ length: 7 }, (_, index) => {
+          const date = new Date(start);
+          date.setDate(start.getDate() + index);
+          return date;
+        });
+      }
+
+      function getMonthDates() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = today.getMonth();
+        const days = new Date(year, month + 1, 0).getDate();
+        return Array.from({ length: days }, (_, index) => new Date(year, month, index + 1));
+      }
+
+      function getDoneCount(date) {
+        const row = getDayState(date);
+        return prayers.filter((prayer) => row[prayer] === "done").length;
+      }
+
+      function getMonthScore(monthIndex) {
+        const year = new Date().getFullYear();
+        const days = new Date(year, monthIndex + 1, 0).getDate();
+        let done = 0;
+        for (let day = 1; day <= days; day += 1) {
+          done += getDoneCount(new Date(year, monthIndex, day));
+        }
+        return { done, total: days * prayers.length };
+      }
+
+      function save() {
+        localStorage.setItem(
+          "noorAlyomState",
+          JSON.stringify({
+            prayers: prayerState,
+            habits: habitsState,
+          })
+        );
+      }
+
+      function renderPrayers() {
+        const tbody = document.getElementById("prayerRows");
+        tbody.innerHTML = "";
+        const dates = getWeekDates();
+
+        dates.forEach((date) => {
+          const tr = document.createElement("tr");
+          const dateCell = document.createElement("td");
+          dateCell.className = "date-cell";
+          dateCell.innerHTML = `${dayNames[date.getDay()]}<small>${date.getDate()} ${monthNames[date.getMonth()]}</small>`;
+          tr.appendChild(dateCell);
+          const row = getDayState(date);
+
+          prayers.forEach((prayer) => {
+            const td = document.createElement("td");
+            const button = document.createElement("button");
+            const status = row[prayer];
+            button.className = `status-button ${status}`;
+            button.type = "button";
+            button.textContent = statusIcons[status];
+            button.setAttribute("aria-label", "تغيير حالة الصلاة");
+            button.addEventListener("click", () => {
+              const nextIndex = (stateOrder.indexOf(row[prayer]) + 1) % stateOrder.length;
+              row[prayer] = stateOrder[nextIndex];
+              save();
+              renderPrayers();
+              if (currentView !== "week") {
+                renderOverview();
+              }
+              updateSummary();
+            });
+            td.appendChild(button);
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderOverview() {
+        const grid = document.getElementById("overviewGrid");
+        grid.innerHTML = "";
+        const items = currentView === "month" ? getMonthDates() : monthNames.map((name, index) => ({ name, index }));
+
+        items.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "overview-card";
+          let title = "";
+          let subtitle = "";
+          let percent = 0;
+
+          if (currentView === "month") {
+            const done = getDoneCount(item);
+            title = String(item.getDate());
+            subtitle = `${dayNames[item.getDay()]} - ${done} من 5`;
+            percent = (done / prayers.length) * 100;
+          } else {
+            const score = getMonthScore(item.index);
+            title = item.name;
+            subtitle = `${score.done} من ${score.total}`;
+            percent = score.total ? (score.done / score.total) * 100 : 0;
+          }
+
+          card.innerHTML = `
+            <strong>${title}</strong>
+            <span>${subtitle}</span>
+            <div class="mini-track" aria-hidden="true"><i style="width: ${percent}%"></i></div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function setView(view) {
+        currentView = view;
+        document.querySelectorAll(".view-button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.view === view);
+        });
+
+        document.querySelector(".table-wrap").classList.toggle("hidden", view !== "week");
+        document.getElementById("overviewGrid").classList.toggle("hidden", view === "week");
+
+        if (view !== "week") {
+          renderOverview();
+        }
+      }
+
+      function renderHabits(tab) {
+        const grid = document.getElementById("habitGrid");
+        grid.innerHTML = "";
+
+        tabContent[tab].forEach(([title, subtitle, icon], index) => {
+          const key = `${tab}-${index}`;
+          const card = document.createElement("article");
+          card.className = "habit-card";
+          card.innerHTML = `
+            <div class="habit-icon" aria-hidden="true">${icon}</div>
+            <div>
+              <p class="habit-title">${title}</p>
+              <p class="habit-subtitle">${subtitle}</p>
+            </div>
+          `;
+
+          const toggle = document.createElement("button");
+          toggle.className = `habit-toggle ${habitsState[key] ? "active" : ""}`;
+          toggle.type = "button";
+          toggle.setAttribute("aria-label", `تبديل ${title}`);
+          toggle.innerHTML = "<span></span>";
+          toggle.addEventListener("click", () => {
+            habitsState[key] = !habitsState[key];
+            save();
+            renderHabits(tab);
+            updateSummary();
+          });
+
+          card.appendChild(toggle);
+          grid.appendChild(card);
+        });
+      }
+
+      function setTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll(".tab").forEach((button) => {
+          button.classList.toggle("active", button.dataset.tab === tab);
+        });
+
+        document.getElementById("prayersPanel").classList.toggle("hidden", tab !== "prayers");
+        document.getElementById("simplePanel").classList.toggle("hidden", tab === "prayers");
+
+        if (tab !== "prayers") {
+          renderHabits(tab);
+        }
+
+        updateSummary();
+      }
+
+      function updateSummary() {
+        let total = 5;
+        let done = getDoneCount(new Date());
+
+        if (currentTab !== "prayers") {
+          const items = tabContent[currentTab];
+          total = items.length;
+          done = items.filter((_, index) => habitsState[`${currentTab}-${index}`]).length;
+        }
+
+        document.getElementById("todayScore").textContent = `${done} من ${total}`;
+        document.getElementById("progressBar").style.width = `${(done / total) * 100}%`;
+      }
+
+      document.querySelectorAll(".tab").forEach((button) => {
+        button.addEventListener("click", () => setTab(button.dataset.tab));
+      });
+
+      document.querySelectorAll(".view-button").forEach((button) => {
+        button.addEventListener("click", () => setView(button.dataset.view));
+      });
+
+      document.getElementById("resetButton").addEventListener("click", () => {
+        localStorage.removeItem("noorAlyomState");
+        window.location.reload();
+      });
+
+      renderPrayers();
+      setView("week");
+      setTab("prayers");
+    </script>
+  </body>
+</html>
